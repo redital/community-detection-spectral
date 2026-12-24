@@ -1,40 +1,39 @@
-"""Generatore di reti da stochastic block model (SBM)."""
+"""Generatore di reti da stochastic block model, anche degree-corrected."""
 import numpy as np
 import scipy.sparse as sp
 
 
-def generate_sbm(sizes, p_in, p_out, seed=None):
+def generate_sbm(sizes, p_in, p_out, theta=None, seed=None):
     """Restituisce (W, labels): adiacenza sparsa simmetrica 0/1 senza self-loop.
 
     sizes : dimensioni delle comunità
     p_in  : probabilità di arco dentro una comunità
     p_out : probabilità di arco tra comunità diverse
+    theta : peso di ogni nodo (media 1); None = nodi tutti equivalenti
     """
     rng = np.random.default_rng(seed)
     labels = np.repeat(np.arange(len(sizes)), sizes)
-    starts = np.concatenate(([0], np.cumsum(sizes)))
-    rows, cols = [], []
+    n = labels.size
+    theta = np.ones(n) if theta is None else np.asarray(theta, dtype=float)
 
-    for a in range(len(sizes)):
-        for b in range(a, len(sizes)):
-            na, nb = sizes[a], sizes[b]
-            p = p_in if a == b else p_out
-            # Coppie candidate nel blocco (solo i < j sulla diagonale)
-            n_pairs = na * (na - 1) // 2 if a == b else na * nb
-            # Numero di archi binomiale, poi scelta uniforme delle coppie
-            m = rng.binomial(n_pairs, p)
-            idx = rng.choice(n_pairs, size=m, replace=False)
-            if a == b:
-                i, j = np.triu_indices(na, k=1)
-                i, j = i[idx], j[idx]
-            else:
-                i, j = np.divmod(idx, nb)
-            rows.append(i + starts[a])
-            cols.append(j + starts[b])
+    rows, cols = [], []
+    for i in range(n - 1):  # solo coppie i < j
+        p = np.where(labels[i + 1:] == labels[i], p_in, p_out)
+        p = p * theta[i] * theta[i + 1:]  # se supera 1, l'arco è certo
+        j = i + 1 + np.flatnonzero(rng.random(n - i - 1) < p)
+        rows.append(np.full(j.size, i))
+        cols.append(j)
 
     rows, cols = np.concatenate(rows), np.concatenate(cols)
-    U = sp.coo_matrix((np.ones(rows.size), (rows, cols)), shape=(labels.size,) * 2)
+    U = sp.coo_matrix((np.ones(rows.size), (rows, cols)), shape=(n, n))
     return (U + U.T).tocsr(), labels
+
+
+def pareto_theta(n, alpha=2.5, seed=None):
+    """Pesi molto disuguali (pochi nodi con tanti archi), normalizzati a media 1."""
+    rng = np.random.default_rng(seed)
+    theta = rng.pareto(alpha, n) + 1
+    return theta / theta.mean()
 
 
 def probs_from_degree(n_per_block, k, mean_degree, mixing):
