@@ -10,7 +10,7 @@ Quando gli autovettori del Laplaciano di un grafo riescono a recuperare comunit�
 | M2 | Laplaciani e verifica delle proprietà | fatta |
 | M3 | Partizione a 2 comunità (Fiedler) e a k comunità | fatta |
 | M4 | Confronto tra Laplaciano non normalizzato e normalizzato | fatta |
-| M5 | Valutazione: ARI/NMI, cut, Ncut, conduttanza | da fare |
+| M5 | Valutazione: ARI/NMI, cut, Ncut, conduttanza | fatta |
 | M6 | Rete reale: eigengap, stabilità, tempi, memoria, scelta di k | da fare |
 
 ## M1. Generazione delle reti
@@ -77,6 +77,31 @@ Script `m4.py`. ARI medio su 5 reti per punto, 600 nodi, grado medio 20, 2 comun
 
 Nel caso 100 + 500 le probabilità $p_{in}$, $p_{out}$ sono quelle di due blocchi da 300: μ non coincide con la frazione di archi esterni di ciascun blocco.
 
+## M5. Misure di qualità
+Codice in `src/metrics.py`, script `m5.py`.
+
+- **ARI, NMI:** confronto con le etichette vere (1 = identiche).
+- **cut:** numero di archi tra gruppi diversi.
+- **Ncut:** $\sum_C \mathrm{cut}(C)/\mathrm{vol}(C)$, dove $\mathrm{vol}(C)$ è la somma dei gradi del gruppo.
+- **Conduttanza:** $\max_C \mathrm{cut}(C)/\min(\mathrm{vol}(C),\mathrm{vol}(\bar C))$.
+
+Per le misure di taglio, valori bassi indicano gruppi meglio separati. Una rete per riga, 2 blocchi da 300 nodi, gradi uniformi.
+
+| μ | Partizione | ARI | NMI | cut | Ncut | Conduttanza |
+|---|---|---|---|---|---|---|
+| 0.1 | vera | 1.00 | 1.00 | 585 | 0.197 | 0.099 |
+| 0.1 | L | 1.00 | 1.00 | 585 | 0.197 | 0.099 |
+| 0.1 | L_sym | 1.00 | 1.00 | 585 | 0.197 | 0.099 |
+| 0.3 | vera | 1.00 | 1.00 | 1764 | 0.600 | 0.302 |
+| 0.3 | L | 0.00 | 0.00 | 6 | 1.001 | 1.000 |
+| 0.3 | L_sym | 0.76 | 0.65 | 1755 | 0.597 | 0.302 |
+| 0.45 | vera | 1.00 | 1.00 | 2683 | 0.906 | 0.454 |
+| 0.45 | L | 0.00 | 0.00 | 9 | 1.001 | 1.000 |
+| 0.45 | L_sym | 0.00 | 0.00 | 2176 | 0.737 | 0.390 |
+
+- A μ = 0,3 e 0,45 $L$ ha il cut più piccolo (6 e 9 archi), ma Ncut circa 1 e conduttanza 1: stacca pochissimi nodi. Il cut da solo è fuorviante.
+- A μ = 0,45 $L_{sym}$ trova un taglio con Ncut 0,737, migliore di quello della partizione vera (0,906), ma con ARI 0. Un buon taglio, da solo, non prova che le comunità siano reali o statisticamente significative: anche il rumore di una rete sparsa offre tagli apparentemente buoni.
+
 ## Esperimenti richiesti
 - Diagramma di recupero al crescere della connettività tra comunità
 - Un caso in cui lo spectral clustering ordinario funziona
@@ -90,6 +115,7 @@ Nel caso 100 + 500 le probabilità $p_{in}$, $p_{out}$ sono quelle di due blocch
 - 24/12/2026: M1 completata (degree-corrected) e M2 (Laplaciani e verifiche).
 - 24/12/2026: M3, partizione a 2 e k comunità.
 - 24/12/2026: M4, diagramma di recupero e confronto tra $L$ e $L_{sym}$.
+- 24/12/2026: M5, misure di qualità.
 
 ## Riferimenti
 1. M. Fiedler, "Algebraic Connectivity of Graphs", *Czechoslovak Mathematical Journal* 23(2), 1973. doi:10.21136/CMJ.1973.101168

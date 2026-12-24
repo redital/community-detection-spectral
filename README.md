@@ -18,3 +18,5 @@ python run.py                  # Windows: stesso comando
 Per cambiare configurazione, modifica le variabili all'inizio di `run.py`.
 
 Diagramma di recupero (M4): `python m4.py`, salva `figures/m4_recupero.png`.
+
+Misure di qualità (M5): `python m5.py`, stampa la tabella.
