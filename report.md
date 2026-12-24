@@ -9,7 +9,7 @@ Quando gli autovettori del Laplaciano di un grafo riescono a recuperare comunit�
 | M1 | Generazione di reti SBM con etichette note | fatta |
 | M2 | Laplaciani e verifica delle proprietà | fatta |
 | M3 | Partizione a 2 comunità (Fiedler) e a k comunità | fatta |
-| M4 | Confronto tra Laplaciano non normalizzato e normalizzato | da fare |
+| M4 | Confronto tra Laplaciano non normalizzato e normalizzato | fatta |
 | M5 | Valutazione: ARI/NMI, cut, Ncut, conduttanza | da fare |
 | M6 | Rete reale: eigengap, stabilità, tempi, memoria, scelta di k | da fare |
 
@@ -65,6 +65,18 @@ Primo controllo: blocchi da 300 nodi, grado medio 20, una sola rete per caso. AR
 
 (dc = degree-corrected.) Con comunità ben separate le due versioni coincidono. Con più archi esterni $L$ può fallire. La spiegazione probabile, da verificare in M4, è che il suo autovettore si concentri su pochi nodi di grado basso invece di seguire le comunità.
 
+## M4. Confronto tra $L$ e $L_{sym}$
+Script `m4.py`. ARI medio su 5 reti per punto, 600 nodi, grado medio 20, 2 comunità; le barre sono la deviazione standard.
+
+![Diagramma di recupero](figures/m4_recupero.png)
+
+- **Caso facile** (μ ≤ 0,15, blocchi uguali, gradi uniformi): entrambi i metodi recuperano le comunità.
+- **Normalizzazione essenziale:** con μ = 0,20 e gradi disuguali $L$ ha ARI 0,00 e $L_{sym}$ 0,97; con blocchi 100 + 500 sono 0,02 e 0,82.
+- **Limite di rilevabilità:** per due blocchi uguali e gradi uniformi la soglia teorica dell'SBM sparso è $\mu^*=\tfrac12(1-1/\sqrt{\bar d})\approx 0{,}39$. A μ = 0,40 l'ARI di $L_{sym}$ è 0,05.
+- **Perché $L$ fallisce:** in una rete di prova (μ = 0,3, gradi uniformi) separa un solo nodo, di grado 6 (il minimo), dagli altri 599. $L_{sym}$ divide in 305 e 295.
+
+Nel caso 100 + 500 le probabilità $p_{in}$, $p_{out}$ sono quelle di due blocchi da 300: μ non coincide con la frazione di archi esterni di ciascun blocco.
+
 ## Esperimenti richiesti
 - Diagramma di recupero al crescere della connettività tra comunità
 - Un caso in cui lo spectral clustering ordinario funziona
@@ -77,6 +89,7 @@ Primo controllo: blocchi da 300 nodi, grado medio 20, una sola rete per caso. AR
 - 24/12/2026: M1, generatore SBM di base (controllo su 2 blocchi da 500 nodi, grado medio 20, μ = 0,2).
 - 24/12/2026: M1 completata (degree-corrected) e M2 (Laplaciani e verifiche).
 - 24/12/2026: M3, partizione a 2 e k comunità.
+- 24/12/2026: M4, diagramma di recupero e confronto tra $L$ e $L_{sym}$.
 
 ## Riferimenti
 1. M. Fiedler, "Algebraic Connectivity of Graphs", *Czechoslovak Mathematical Journal* 23(2), 1973. doi:10.21136/CMJ.1973.101168
