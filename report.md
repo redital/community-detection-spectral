@@ -8,7 +8,7 @@ Quando gli autovettori del Laplaciano di un grafo riescono a recuperare comunit�
 |---|---|---|
 | M1 | Generazione di reti SBM con etichette note | fatta |
 | M2 | Laplaciani e verifica delle proprietà | fatta |
-| M3 | Partizione a 2 comunità (Fiedler) e a k comunità | da fare |
+| M3 | Partizione a 2 comunità (Fiedler) e a k comunità | fatta |
 | M4 | Confronto tra Laplaciano non normalizzato e normalizzato | da fare |
 | M5 | Valutazione: ARI/NMI, cut, Ncut, conduttanza | da fare |
 | M6 | Rete reale: eigengap, stabilità, tempi, memoria, scelta di k | da fare |
@@ -46,6 +46,25 @@ Verifica su due blocchi da 200 nodi (grado medio circa 10, μ = 0,1):
 
 Gli autovalori negativi dell'ordine di $10^{-14}$ sono arrotondamento numerico. Un solo autovalore nullo è coerente con il grafo connesso (una componente). Lo spettro di $L$ cresce con il grado massimo, quello di $L_{sym}$ resta in $[0,2]$.
 
+## M3. Partizione
+Codice in `src/clustering.py`.
+
+- **Due comunità:** segno del vettore di Fiedler (autovettore del secondo autovalore più piccolo).
+- **k comunità:** k-means sulle righe dei primi k autovettori; con $L_{sym}$ le righe sono prima normalizzate a norma 1.
+
+Gli autovettori sono calcolati con `eigsh` (sparso, shift-invert).
+
+Primo controllo: blocchi da 300 nodi, grado medio 20, una sola rete per caso. ARI = 1 indica recupero perfetto, ARI circa 0 un risultato pari al caso.
+
+| k | μ | Rete | ARI con L | ARI con L_sym |
+|---|---|---|---|---|
+| 2 | 0,10 | uniforme / dc | 1,00 / 1,00 | 1,00 / 1,00 |
+| 2 | 0,25 | uniforme / dc | 0,00 / 0,00 | 0,93 / 0,86 |
+| 3 | 0,10 | uniforme / dc | 1,00 / 1,00 | 1,00 / 1,00 |
+| 3 | 0,25 | uniforme / dc | 1,00 / 0,00 | 0,99 / 0,98 |
+
+(dc = degree-corrected.) Con comunità ben separate le due versioni coincidono. Con più archi esterni $L$ può fallire. La spiegazione probabile, da verificare in M4, è che il suo autovettore si concentri su pochi nodi di grado basso invece di seguire le comunità.
+
 ## Esperimenti richiesti
 - Diagramma di recupero al crescere della connettività tra comunità
 - Un caso in cui lo spectral clustering ordinario funziona
@@ -57,6 +76,7 @@ Gli autovalori negativi dell'ordine di $10^{-14}$ sono arrotondamento numerico. 
 - 24/12/2026: creati repository e scheletro del report.
 - 24/12/2026: M1, generatore SBM di base (controllo su 2 blocchi da 500 nodi, grado medio 20, μ = 0,2).
 - 24/12/2026: M1 completata (degree-corrected) e M2 (Laplaciani e verifiche).
+- 24/12/2026: M3, partizione a 2 e k comunità.
 
 ## Riferimenti
 1. M. Fiedler, "Algebraic Connectivity of Graphs", *Czechoslovak Mathematical Journal* 23(2), 1973. doi:10.21136/CMJ.1973.101168
